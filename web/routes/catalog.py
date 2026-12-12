@@ -1,5 +1,5 @@
 import json
-import sqlite3
+from services.db import IntegrityError
 import uuid
 
 from flask import abort, flash, redirect, render_template, request, send_file, url_for
@@ -45,7 +45,7 @@ def register(app):
                         return redirect(url_for("catalog_detail", programa_id=existing["id"]))
                 try:
                     pid = catalog_store.create_programa(parsed)
-                except sqlite3.IntegrityError:
+                except IntegrityError:
                     flash("Ya existe un programa con ese código y versión. Marque reemplazar o cambie la versión.", "error")
                     token = save_preview(parsed, "catalog")
                     return render_template("programas/importar.html", preview=parsed, preview_token=token, existing=catalog_store.find_programa(parsed.get("programa", {}).get("codigo", ""), parsed.get("programa", {}).get("version", "")))
@@ -86,7 +86,7 @@ def register(app):
             data = catalog_programa_form(request.form)
             try:
                 pid = catalog_store.create_programa({"programa": data, "competencias": [], "ambientes": [], "materiales": []})
-            except sqlite3.IntegrityError:
+            except IntegrityError:
                 flash("Ya existe un programa con ese código y versión.", "error")
                 return render_template("programas/editor.html", programa=data)
             flash("Programa creado.", "success")

@@ -131,6 +131,48 @@ def lineas_filter(value):
         return value
     return "\n".join(str(item) for item in value)
 
+def fpi_navigation(active_module="planeacion", active_item=""):
+    return [
+        {
+            "label": "Planeación",
+            "key": "planeacion",
+            "url": url_for("index"),
+            "active": active_module == "planeacion",
+            "children": [],
+        },
+        {
+            "label": "Ejecución",
+            "key": "ejecucion",
+            "active": active_module == "ejecucion",
+            "children": [
+                {"label": "Reunión de inicio de trimestre", "key": "reunion-inicio-trimestre", "url": url_for("fpi_placeholder", module="ejecucion", item="reunion-inicio-trimestre")},
+                {"label": "Reuniones de equipo ejecutor", "key": "reuniones-equipo-ejecutor", "url": url_for("fpi_placeholder", module="ejecucion", item="reuniones-equipo-ejecutor")},
+                {"label": "Equipo y maquinaria", "key": "equipo-maquinaria", "url": url_for("fpi_placeholder", module="ejecucion", item="equipo-maquinaria")},
+                {"label": "Horarios", "key": "horarios", "url": url_for("fpi_placeholder", module="ejecucion", item="horarios")},
+                {"label": "Materiales de Formación y EPP", "key": "materiales-epp", "url": url_for("fpi_placeholder", module="ejecucion", item="materiales-epp")},
+                {"label": "Debido Proceso y Novedades", "key": "debido-proceso-novedades", "url": url_for("fpi_placeholder", module="ejecucion", item="debido-proceso-novedades")},
+                {"label": "Portafolio del instructor", "key": "portafolio-instructor", "url": url_for("fpi_placeholder", module="ejecucion", item="portafolio-instructor")},
+            ],
+        },
+        {
+            "label": "Evaluación",
+            "key": "evaluacion",
+            "active": active_module == "evaluacion",
+            "children": [
+                {"label": "Juicios de Evaluación", "key": "juicios-evaluacion", "url": url_for("fpi_placeholder", module="evaluacion", item="juicios-evaluacion")},
+            ],
+        },
+    ]
+
+
+def fpi_module_nav(active_module="planeacion", active_item=""):
+    items = fpi_navigation(active_module, active_item)
+    for module in items:
+        for child in module.get("children", []):
+            child["active"] = module["active"] and child["key"] == active_item
+    return items
+
+
 
 def payload_guide():
     data = request.get_json(silent=True) or {}

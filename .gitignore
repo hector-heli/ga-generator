@@ -12,3 +12,7 @@ data/catalog.sqlite3
 *.sqlite3-wal
 config.json
 *.log
+
+.env
+.neon
+.neon/

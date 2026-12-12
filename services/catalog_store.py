@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import config
+from services import db as dbmod
 
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
@@ -152,6 +153,124 @@ def database_path():
     return Path(config.CATALOG_DB)
 
 
+SCHEMA_POSTGRES = """
+CREATE TABLE IF NOT EXISTS programas (
+    id TEXT PRIMARY KEY,
+    denominacion TEXT NOT NULL DEFAULT '',
+    codigo TEXT NOT NULL DEFAULT '',
+    version TEXT NOT NULL DEFAULT '',
+    vigencia TEXT NOT NULL DEFAULT '',
+    horas_lectiva DOUBLE PRECISION NOT NULL DEFAULT 0,
+    horas_productiva DOUBLE PRECISION NOT NULL DEFAULT 0,
+    horas_total DOUBLE PRECISION NOT NULL DEFAULT 0,
+    tipo TEXT NOT NULL DEFAULT '',
+    titulo_obtenido TEXT NOT NULL DEFAULT '',
+    justificacion TEXT NOT NULL DEFAULT '',
+    fuente TEXT NOT NULL DEFAULT '',
+    creado_en TEXT NOT NULL,
+    actualizado_en TEXT NOT NULL,
+    UNIQUE(codigo, version)
+);
+CREATE TABLE IF NOT EXISTS competencias (
+    id TEXT PRIMARY KEY,
+    programa_id TEXT NOT NULL REFERENCES programas(id) ON DELETE CASCADE,
+    codigo_norma TEXT NOT NULL DEFAULT '',
+    nombre TEXT NOT NULL DEFAULT '',
+    duracion DOUBLE PRECISION NOT NULL DEFAULT 0,
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS resultados (
+    id TEXT PRIMARY KEY,
+    competencia_id TEXT NOT NULL REFERENCES competencias(id) ON DELETE CASCADE,
+    codigo TEXT NOT NULL DEFAULT '',
+    denominacion TEXT NOT NULL DEFAULT '',
+    duracion DOUBLE PRECISION NOT NULL DEFAULT 0,
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS conocimientos (
+    id TEXT PRIMARY KEY,
+    competencia_id TEXT NOT NULL REFERENCES competencias(id) ON DELETE CASCADE,
+    resultado_id TEXT REFERENCES resultados(id) ON DELETE SET NULL,
+    tipo TEXT NOT NULL DEFAULT '',
+    texto TEXT NOT NULL DEFAULT '',
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS criterios (
+    id TEXT PRIMARY KEY,
+    competencia_id TEXT NOT NULL REFERENCES competencias(id) ON DELETE CASCADE,
+    resultado_id TEXT REFERENCES resultados(id) ON DELETE SET NULL,
+    texto TEXT NOT NULL DEFAULT '',
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS ambientes (
+    id TEXT PRIMARY KEY,
+    programa_id TEXT NOT NULL REFERENCES programas(id) ON DELETE CASCADE,
+    categoria TEXT NOT NULL DEFAULT '',
+    nombre TEXT NOT NULL DEFAULT '',
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS materiales (
+    id TEXT PRIMARY KEY,
+    programa_id TEXT NOT NULL REFERENCES programas(id) ON DELETE CASCADE,
+    categoria TEXT NOT NULL DEFAULT '',
+    nombre TEXT NOT NULL DEFAULT '',
+    cantidad TEXT NOT NULL DEFAULT '',
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS proyectos_formativos (
+    id TEXT PRIMARY KEY,
+    programa_id TEXT NOT NULL REFERENCES programas(id) ON DELETE CASCADE,
+    codigo_sofia TEXT NOT NULL DEFAULT '',
+    nombre TEXT NOT NULL DEFAULT '',
+    centro_formacion TEXT NOT NULL DEFAULT '',
+    regional TEXT NOT NULL DEFAULT '',
+    tiempo_meses DOUBLE PRECISION NOT NULL DEFAULT 0,
+    empresas TEXT NOT NULL DEFAULT '',
+    palabras_clave TEXT NOT NULL DEFAULT '',
+    total_resultados INTEGER NOT NULL DEFAULT 0,
+    planteamiento TEXT NOT NULL DEFAULT '',
+    justificacion TEXT NOT NULL DEFAULT '',
+    objetivo_general TEXT NOT NULL DEFAULT '',
+    objetivos_especificos TEXT NOT NULL DEFAULT '',
+    alcance TEXT NOT NULL DEFAULT '',
+    innovacion TEXT NOT NULL DEFAULT '',
+    valoracion TEXT NOT NULL DEFAULT '',
+    fuente TEXT NOT NULL DEFAULT '',
+    creado_en TEXT NOT NULL,
+    actualizado_en TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fases_proyecto (
+    id TEXT PRIMARY KEY,
+    proyecto_id TEXT NOT NULL REFERENCES proyectos_formativos(id) ON DELETE CASCADE,
+    nombre TEXT NOT NULL DEFAULT '',
+    productos TEXT NOT NULL DEFAULT '',
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS actividades_proyecto (
+    id TEXT PRIMARY KEY,
+    fase_id TEXT NOT NULL REFERENCES fases_proyecto(id) ON DELETE CASCADE,
+    nombre TEXT NOT NULL DEFAULT '',
+    descripcion TEXT NOT NULL DEFAULT '',
+    orden INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS actividad_resultados (
+    actividad_id TEXT NOT NULL REFERENCES actividades_proyecto(id) ON DELETE CASCADE,
+    resultado_id TEXT NOT NULL REFERENCES resultados(id) ON DELETE CASCADE,
+    PRIMARY KEY (actividad_id, resultado_id)
+);
+CREATE INDEX IF NOT EXISTS idx_competencias_programa ON competencias(programa_id, orden);
+CREATE INDEX IF NOT EXISTS idx_resultados_competencia ON resultados(competencia_id, orden);
+CREATE INDEX IF NOT EXISTS idx_conocimientos_competencia ON conocimientos(competencia_id, resultado_id, orden);
+CREATE INDEX IF NOT EXISTS idx_criterios_competencia ON criterios(competencia_id, resultado_id, orden);
+CREATE INDEX IF NOT EXISTS idx_ambientes_programa ON ambientes(programa_id, orden);
+CREATE INDEX IF NOT EXISTS idx_materiales_programa ON materiales(programa_id, orden);
+CREATE INDEX IF NOT EXISTS idx_proyectos_programa ON proyectos_formativos(programa_id, nombre);
+CREATE INDEX IF NOT EXISTS idx_fases_proyecto ON fases_proyecto(proyecto_id, orden);
+CREATE INDEX IF NOT EXISTS idx_actividades_fase ON actividades_proyecto(fase_id, orden);
+CREATE INDEX IF NOT EXISTS idx_actividad_resultados ON actividad_resultados(actividad_id, resultado_id);
+"""
+
+
 def _connect():
     path = database_path()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -173,6 +292,10 @@ def _connect():
 
 @contextmanager
 def _db():
+    if dbmod.is_postgres():
+        with dbmod.postgres_db() as conn:
+            yield conn
+        return
     conn = _connect()
     try:
         with conn:
@@ -203,6 +326,10 @@ def _as_text(value):
 
 
 def init_db():
+    if dbmod.is_postgres():
+        with dbmod.postgres_db() as conn:
+            conn.executescript(SCHEMA_POSTGRES)
+        return
     with _db():
         pass
 

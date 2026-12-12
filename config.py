@@ -1,6 +1,13 @@
 ﻿import json
+import os
 import shutil
 from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent / '.env')
+except Exception:
+    pass
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATE_PATH = BASE_DIR / "templates_ga" / "GA_GFPI-F-135_plantilla.docx"
@@ -35,6 +42,14 @@ DEFAULT_CONFIG = {
         "filename_pattern": "GA_{rae}_{programa}",
     },
 }
+
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
+
+def db_backend():
+    """Return postgres when DATABASE_URL is configured, else sqlite."""
+    return "postgres" if DATABASE_URL else "sqlite"
 
 
 def find_soffice():

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · Generador SENA{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ module_label }}</p>
+    <h1>{{ title }}</h1>
+    <p class="lead">Este módulo hace parte de la estructura de acciones del equipo ejecutor y estará disponible próximamente.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Ir a Planeación</a>
+  </div>
+</div>
+
+<section class="panel panel--muted">
+  <div class="panel__head">
+    <h2>En construcción</h2>
+    <span class="count">Próximamente</span>
+  </div>
+  <p>Por ahora, la funcionalidad disponible está en <strong>Planeación</strong> (generación y gestión de guías, programas y proyectos).</p>
+  <ul class="steps">
+    <li><strong>Módulo:</strong> {{ module_label }}</li>
+    <li><strong>Acción:</strong> {{ title }}</li>
+    <li><strong>Estado:</strong> pendiente de implementación.</li>
+  </ul>
+</section>
+{% endblock %}

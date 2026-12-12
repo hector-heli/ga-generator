@@ -42,7 +42,13 @@ def register(app):
                     "updated_at": row["updated_at"],
                 }
             )
-        return render_template("dashboard.html", guides=guides, app_config=public_config())
+        return render_template(
+            "dashboard.html",
+            guides=guides,
+            app_config=public_config(),
+            fpi_active_module="planeacion",
+            fpi_active_item="",
+        )
 
     @app.post("/guias/nueva")
     def guide_new():

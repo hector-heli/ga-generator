@@ -41,12 +41,10 @@
 </div>
 </header>
 
-<div class="shell{% if not (nav is defined and nav) %} shell--wide{% endif %}">
-{% if nav is defined and nav %}
-<aside class="sidebar" aria-label="Estructura de la guía">
+<div class="shell">
+<aside class="sidebar" aria-label="Navegaci?n principal">
 {% include "_sidebar.html" %}
 </aside>
-{% endif %}
 
 <main class="content">
 {% with messages = get_flashed_messages(with_categories=true) %}

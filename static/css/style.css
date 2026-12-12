@@ -810,6 +810,137 @@ a.primary:hover {
   margin-top: 0;
 }
 
+.sidebar__module {
+  margin-top: 0.25rem;
+}
+
+.sidebar__group--toggle {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sidebar__group--toggle::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar__group-caret::before {
+  content: "?";
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sidebar__module[open] .sidebar__group-caret::before {
+  content: "?";
+}
+
+.sidebar__group-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0.35rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar__group-link:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.sidebar__group-link.is-active {
+  background: rgba(57, 169, 0, 0.12);
+  border-color: var(--sena-green);
+}
+
+.sidebar__group-label {
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar__group-note {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.sidebar__children {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.1rem 0 0.25rem;
+}
+
+.sidebar__subnav {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.15rem 0 0.35rem 0.35rem;
+  padding: 0.65rem 0 0.25rem 0.75rem;
+  border-left: 2px solid var(--border);
+}
+
+.sidebar__guide-eyebrow {
+  margin: 0.25rem 0 0;
+  color: var(--sena-green-dark);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .sidebar__guide-eyebrow {
+  color: var(--sena-green);
+}
+
+.sidebar__guide-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sidebar__guide-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.sidebar__subheading {
+  margin: 0.7rem 0 0.25rem;
+  padding: 0 0.45rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sidebar__link--sub,
+.sidebar__link--guide {
+  padding: 0.42rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.sidebar__link--sub .status-dot {
+  opacity: 0.45;
+}
+
 .sidebar__link {
   display: grid;
   grid-template-columns: 10px minmax(0, 1fr) auto;
